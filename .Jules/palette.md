@@ -13,3 +13,6 @@
 ## 2026-06-06 - Enhanced TextFields with prefix icons and appropriate input types
 **Learning:** Including a `prefixIcon` in `TextField` widgets (like an email or lock icon) provides immediate visual recognition for users, reducing cognitive load when filling out forms. Furthermore, explicitly setting `keyboardType` (e.g., `TextInputType.emailAddress`) and `textInputAction` appropriately, while turning off `autocorrect` for fields like emails, greatly streamlines mobile data entry.
 **Action:** Always include a `prefixIcon` for common inputs and configure keyboard and action types to match the expected input.
+## 2024-05-19 - Added loading states and icon to async payment button
+**Learning:** During testing, the lack of loading state on the "Make Payment" button caused confusion and potential duplicate submissions when waiting for the Stripe payment sheet to initialize.
+**Action:** Always implement a `_isLoading` state combined with `CircularProgressIndicator` on submission buttons for async operations like payment processing, disabling the button while loading to prevent duplicate requests and improve feedback.
