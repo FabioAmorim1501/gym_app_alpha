@@ -15,6 +15,7 @@ class PaymentScreen extends StatefulWidget {
 class _PaymentScreenState extends State<PaymentScreen> {
   late final PaymentService _paymentService;
   User? _user;
+  final ValueNotifier<bool> _isProcessingPayment = ValueNotifier(false);
 
   @override
   void initState() {
@@ -24,24 +25,53 @@ class _PaymentScreenState extends State<PaymentScreen> {
   }
 
   @override
+  void dispose() {
+    // ⚡ Bolt: Disposing ValueNotifier to prevent memory leaks.
+    _isProcessingPayment.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Payments')),
       body: Center(
-        child: ElevatedButton(
-          onPressed: () {
-            if (_user != null) {
-              _paymentService.makePayment(_user!.uid);
-            } else {
-              // Handle user not logged in
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('You must be logged in to make a payment.'),
-                ),
-              );
-            }
+        // ⚡ Bolt: Use ValueListenableBuilder instead of setState to avoid rebuilding the entire screen, while preventing double-taps on expensive operations.
+        child: ValueListenableBuilder<bool>(
+          valueListenable: _isProcessingPayment,
+          builder: (context, isProcessing, child) {
+            return ElevatedButton(
+              onPressed: isProcessing
+                  ? null
+                  : () async {
+                      if (_user != null) {
+                        _isProcessingPayment.value = true;
+                        try {
+                          await _paymentService.makePayment(_user!.uid);
+                        } finally {
+                          if (mounted) {
+                            _isProcessingPayment.value = false;
+                          }
+                        }
+                      } else {
+                        // Handle user not logged in
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                                'You must be logged in to make a payment.'),
+                          ),
+                        );
+                      }
+                    },
+              child: isProcessing
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Make Payment'),
+            );
           },
-          child: const Text('Make Payment'),
         ),
       ),
     );
