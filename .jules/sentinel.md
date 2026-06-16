@@ -22,3 +22,11 @@
 **Vulnerability:** The application was using `int.parse()` on user inputs for 'Sets' and 'Reps' without catching `FormatException` or validating the input length beforehand. Empty, non-numeric, or excessively long strings would crash the app entirely due to the unhandled exception, presenting a client-side Denial of Service (DoS) risk. Furthermore, unbounded text fields allowed malicious input which could excessively allocate memory.
 **Learning:** Parsing user input directly with `int.parse()` or similar strict typing functions without validation or try/catch blocks exposes apps to easy client-side crashes, especially with user-generated content.
 **Prevention:** Always use safe parsing methods like `int.tryParse()` and handle `null` returns gracefully with user feedback (like a SnackBar). Additionally, enforce `maxLength` on TextFields to prevent large strings from consuming excessive memory and potentially causing a Denial of Service (DoS).
+
+## 2024-10-27 - Unhandled Exceptions in Firestore Service
+
+**Vulnerability:** Direct database interactions using `FirebaseFirestore` in `lib/src/services/firestore_service.dart` lacked `try/catch` block encapsulation. Any unhandled exceptions originating from Firestore operations (such as permission denied or network issues) could leak sensitive database internal structures or document paths directly to logfiles, error monitors, or the application's top level.
+
+**Learning:** Database architectures and query paths constitute sensitive internal information. If an unhandled database error propagates out unmitigated, an attacker might deduce collection names, document IDs, or schema layouts.
+
+**Prevention:** To prevent the accidental disclosure of internal database states, always wrap explicit database queries, creates, updates, or deletes within `try/catch` blocks. The raw error should be managed securely, and a generic, application-level `Exception` should be thrown instead to conceal underlying system intricacies.
