@@ -8,6 +8,7 @@
 - Never log raw exception objects or sensitive data (like passwords, keys, or internal error specifics) to the console or log files. Use a structured logging mechanism that sanitizes output.
 - Implement input validation and sanitization for all user-provided data before using it in authentication flows or passing it to external services.
 - Return generic error messages to the user and log a sanitized error identifier for debugging purposes.
+
 ## 2024-03-24 - Missing Input Validation
 **Vulnerability:** Lack of client-side input validation on authentication screens (login and signup).
 **Learning:** Found that basic UI forms for sensitive operations were not validating input format or strength, which can lead to unnecessary backend calls with invalid data or weak passwords.
@@ -22,3 +23,8 @@
 **Vulnerability:** The application was using `int.parse()` on user inputs for 'Sets' and 'Reps' without catching `FormatException` or validating the input length beforehand. Empty, non-numeric, or excessively long strings would crash the app entirely due to the unhandled exception, presenting a client-side Denial of Service (DoS) risk. Furthermore, unbounded text fields allowed malicious input which could excessively allocate memory.
 **Learning:** Parsing user input directly with `int.parse()` or similar strict typing functions without validation or try/catch blocks exposes apps to easy client-side crashes, especially with user-generated content.
 **Prevention:** Always use safe parsing methods like `int.tryParse()` and handle `null` returns gracefully with user feedback (like a SnackBar). Additionally, enforce `maxLength` on TextFields to prevent large strings from consuming excessive memory and potentially causing a Denial of Service (DoS).
+
+## 2026-06-19 - Unhandled Database Exceptions in FirestoreService
+**Vulnerability:** Direct database interactions (e.g., Firestore queries and writes) in `FirestoreService` were not wrapped in try/catch blocks. This could lead to unhandled exceptions leaking sensitive internal database structures, paths, or logic directly to the calling context or unhandled exception loggers when database operations fail.
+**Learning:** Failing to handle exceptions from critical database services can expose internal implementation details which an attacker could potentially use to understand the backend architecture or craft more targeted attacks.
+**Prevention:** Always wrap direct database interactions in `try/catch` blocks and throw a generic application-level `Exception` to obscure sensitive internal database structures or paths from leaking via unhandled exceptions.
