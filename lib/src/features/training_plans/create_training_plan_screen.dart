@@ -85,22 +85,26 @@ class _CreateTrainingPlanScreenState extends State<CreateTrainingPlanScreen> {
             TextField(
               controller: _planNameController,
               maxLength: 50,
+              textInputAction: TextInputAction.next,
               decoration: const InputDecoration(labelText: 'Plan Name'),
             ),
             TextField(
               controller: _exerciseNameController,
               maxLength: 50,
+              textInputAction: TextInputAction.next,
               decoration: const InputDecoration(labelText: 'Exercise Name'),
             ),
             TextField(
               controller: _setsController,
               maxLength: 3,
+              textInputAction: TextInputAction.next,
               decoration: const InputDecoration(labelText: 'Sets'),
               keyboardType: TextInputType.number,
             ),
             TextField(
               controller: _repsController,
               maxLength: 3,
+              textInputAction: TextInputAction.done,
               decoration: const InputDecoration(labelText: 'Reps'),
               keyboardType: TextInputType.number,
             ),
