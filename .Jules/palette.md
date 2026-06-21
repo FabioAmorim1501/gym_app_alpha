@@ -13,3 +13,7 @@
 ## 2026-06-06 - Enhanced TextFields with prefix icons and appropriate input types
 **Learning:** Including a `prefixIcon` in `TextField` widgets (like an email or lock icon) provides immediate visual recognition for users, reducing cognitive load when filling out forms. Furthermore, explicitly setting `keyboardType` (e.g., `TextInputType.emailAddress`) and `textInputAction` appropriately, while turning off `autocorrect` for fields like emails, greatly streamlines mobile data entry.
 **Action:** Always include a `prefixIcon` for common inputs and configure keyboard and action types to match the expected input.
+
+## 2026-06-21 - Added loading state to payment button
+**Learning:** Asynchronous operations like payments require visual feedback. Without a loading state, users may repeatedly click the payment button, leading to duplicate charges or perceived unresponsiveness.
+**Action:** Always wrap payment submission buttons with a loading state (e.g., `CircularProgressIndicator`) and disable the button during the async operation.
