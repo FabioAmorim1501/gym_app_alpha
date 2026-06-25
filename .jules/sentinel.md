@@ -22,3 +22,8 @@
 **Vulnerability:** The application was using `int.parse()` on user inputs for 'Sets' and 'Reps' without catching `FormatException` or validating the input length beforehand. Empty, non-numeric, or excessively long strings would crash the app entirely due to the unhandled exception, presenting a client-side Denial of Service (DoS) risk. Furthermore, unbounded text fields allowed malicious input which could excessively allocate memory.
 **Learning:** Parsing user input directly with `int.parse()` or similar strict typing functions without validation or try/catch blocks exposes apps to easy client-side crashes, especially with user-generated content.
 **Prevention:** Always use safe parsing methods like `int.tryParse()` and handle `null` returns gracefully with user feedback (like a SnackBar). Additionally, enforce `maxLength` on TextFields to prevent large strings from consuming excessive memory and potentially causing a Denial of Service (DoS).
+
+## 2024-06-25 - Unhandled Database Exceptions
+**Vulnerability:** Direct database interactions lacked exception handling, which could leak internal database paths via unhandled exceptions.
+**Learning:** Catching and replacing sensitive exceptions with generic errors avoids creating an error 'black hole' while securing the system. Securely log the original error internally using Dart's built-in `dart:developer` `log` function before throwing the generic exception to enable production debugging.
+**Prevention:** Always wrap direct database interactions (e.g., Firestore queries and writes) in `try/catch` blocks and throw a generic application-level `Exception` to obscure sensitive internal database structures.
