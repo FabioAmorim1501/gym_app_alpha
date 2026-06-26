@@ -22,3 +22,8 @@
 **Vulnerability:** The application was using `int.parse()` on user inputs for 'Sets' and 'Reps' without catching `FormatException` or validating the input length beforehand. Empty, non-numeric, or excessively long strings would crash the app entirely due to the unhandled exception, presenting a client-side Denial of Service (DoS) risk. Furthermore, unbounded text fields allowed malicious input which could excessively allocate memory.
 **Learning:** Parsing user input directly with `int.parse()` or similar strict typing functions without validation or try/catch blocks exposes apps to easy client-side crashes, especially with user-generated content.
 **Prevention:** Always use safe parsing methods like `int.tryParse()` and handle `null` returns gracefully with user feedback (like a SnackBar). Additionally, enforce `maxLength` on TextFields to prevent large strings from consuming excessive memory and potentially causing a Denial of Service (DoS).
+
+## 2024-06-26 - [MEDIUM] Fix unhandled database exceptions leaking internal structure
+**Vulnerability:** Unhandled database exceptions in Firestore queries (e.g. `docRef.set`, `doc.get()`) were propagating up the stack without internal logging, potentially leaking sensitive stack traces or internal structure details to users if presented in the UI.
+**Learning:** Database interactions should be wrapped in a secure `try/catch` block that logs the internal error safely while throwing a generic `Exception` to obscure underlying structural mechanics.
+**Prevention:** Always implement generic application-level `Exception` wrapping for direct database interactions with appropriate developer-facing logging using `dart:developer`.
