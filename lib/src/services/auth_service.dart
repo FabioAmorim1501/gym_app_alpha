@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:firebase_auth/firebase_auth.dart';
 
 class AuthService {
@@ -16,7 +18,10 @@ class AuthService {
         password: password,
       );
       return userCredential.user;
-    } on FirebaseAuthException catch (e) {
+    } on FirebaseAuthException catch (e, stackTrace) {
+      // 🛡️ Sentinel: Securely log the original error internally to avoid an error black hole.
+      developer.log('Signup failed',
+          error: e, stackTrace: stackTrace, name: 'AuthService');
       // 🛡️ Sentinel: Removed print(e) to prevent leaking error details to logs
       return null;
     }
@@ -33,7 +38,10 @@ class AuthService {
         password: password,
       );
       return userCredential.user;
-    } on FirebaseAuthException catch (e) {
+    } on FirebaseAuthException catch (e, stackTrace) {
+      // 🛡️ Sentinel: Securely log the original error internally to avoid an error black hole.
+      developer.log('Login failed',
+          error: e, stackTrace: stackTrace, name: 'AuthService');
       // 🛡️ Sentinel: Removed print(e) to prevent leaking error details to logs
       return null;
     }

@@ -22,3 +22,10 @@
 **Vulnerability:** The application was using `int.parse()` on user inputs for 'Sets' and 'Reps' without catching `FormatException` or validating the input length beforehand. Empty, non-numeric, or excessively long strings would crash the app entirely due to the unhandled exception, presenting a client-side Denial of Service (DoS) risk. Furthermore, unbounded text fields allowed malicious input which could excessively allocate memory.
 **Learning:** Parsing user input directly with `int.parse()` or similar strict typing functions without validation or try/catch blocks exposes apps to easy client-side crashes, especially with user-generated content.
 **Prevention:** Always use safe parsing methods like `int.tryParse()` and handle `null` returns gracefully with user feedback (like a SnackBar). Additionally, enforce `maxLength` on TextFields to prevent large strings from consuming excessive memory and potentially causing a Denial of Service (DoS).
+## 2024-06-25 - Secure Internal Error Logging
+
+**Vulnerability:** When replacing sensitive exception prints with generic error throws or silent returns in `PaymentService` and `AuthService`, the original exceptions and stack traces were completely swallowed (error black holes).
+
+**Learning:** While removing raw exception prints prevents leaking sensitive data to end users or public logs, failing to securely log the original error internally makes production debugging nearly impossible. We need a balance between security and observability.
+
+**Prevention:** When catching and replacing sensitive exceptions (like those from Firebase or Stripe), use Dart's built-in `dart:developer` `log` function to securely log the original `error` and `stackTrace` internally before throwing the generic exception or returning `null`. This prevents an error "black hole" while maintaining security.
