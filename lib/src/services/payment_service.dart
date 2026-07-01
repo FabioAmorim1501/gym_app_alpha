@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:flutter_stripe/flutter_stripe.dart';
 import 'package:gym_app_alpha/src/services/firestore_service.dart';
 
@@ -25,7 +27,10 @@ class PaymentService {
       );
       // 3. display the payment sheet.
       await _stripe.presentPaymentSheet();
-    } catch (e) {
+    } catch (e, stackTrace) {
+      // 🛡️ Sentinel: Securely log the original error internally to avoid an error black hole.
+      developer.log('Payment processing failed',
+          error: e, stackTrace: stackTrace, name: 'PaymentService');
       // 🛡️ Sentinel: Removed rethrow to prevent leaking sensitive stack traces
       // Throws a generic exception instead
       throw Exception('Payment processing failed. Please try again later.');
