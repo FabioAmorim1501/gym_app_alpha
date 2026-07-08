@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:firebase_auth/firebase_auth.dart';
 
 class AuthService {
@@ -18,6 +20,8 @@ class AuthService {
       return userCredential.user;
     } on FirebaseAuthException catch (e) {
       // 🛡️ Sentinel: Removed print(e) to prevent leaking error details to logs
+      // 🛡️ Sentinel: Use secure developer log instead for internal error tracking
+      developer.log('Authentication error', error: e, name: 'AuthService');
       return null;
     }
   }
@@ -35,6 +39,8 @@ class AuthService {
       return userCredential.user;
     } on FirebaseAuthException catch (e) {
       // 🛡️ Sentinel: Removed print(e) to prevent leaking error details to logs
+      // 🛡️ Sentinel: Use secure developer log instead for internal error tracking
+      developer.log('Authentication error', error: e, name: 'AuthService');
       return null;
     }
   }
